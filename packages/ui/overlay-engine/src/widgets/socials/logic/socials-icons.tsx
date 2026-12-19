@@ -18,7 +18,7 @@ const SOCIAL_ICONS: Record<SocialProvider, SocialIconData> = {
 }
 
 export function SocialIcon({provider}: {provider: SocialProvider}) {
-    const icon = SOCIAL_ICONS[provider]
+    const icon = SOCIAL_ICONS[provider] ?? SOCIAL_ICONS.twitch
     return (
         <svg viewBox="0 0 24 24" className="overlay-socials-icon" aria-hidden="true">
             <path fill="currentColor" d={icon.path} transform={icon.transform} />

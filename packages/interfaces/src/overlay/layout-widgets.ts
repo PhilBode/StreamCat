@@ -1,5 +1,12 @@
 import {MIN_WIDGET_HEIGHT, MIN_WIDGET_WIDTH} from "./constants"
-import {type SocialPlatform, WIDGET_SPECS, isWidgetType, type EditorWidget, type WidgetAppearance} from "./widgets"
+import {
+    WIDGET_SPECS,
+    isWidgetType,
+    normalizeAppearance,
+    type EditorWidget,
+    type SocialPlatform,
+    type WidgetAppearance
+} from "./widgets"
 import type {OverlayLayout} from "./overlay-dashboard"
 
 type LegacySocialType = "TWITCH_SOCIAL" | "TWITTER_SOCIAL" | "DISCORD_SOCIAL"
@@ -81,12 +88,19 @@ export function normalizeLayoutWidgets(layout: OverlayLayout): OverlayLayout {
     const hasLegacySocials = legacy.some((widget) =>
         Object.hasOwn(LEGACY_SOCIAL_PLATFORMS, String((widget as {type?: unknown})?.type ?? ""))
     )
+    let source = widgets.filter((widget) => isWidgetType(widget?.type))
     if (hasLegacySocials) {
         const migrated = legacySocialMigration(layout, widgets)
-        const cleaned = widgets.filter((widget) => isWidgetType(widget?.type))
-        if (migrated) cleaned.push(migrated)
-        return {...layout, widgets: cleaned}
+        if (migrated) source = [...source, migrated]
     }
-    if (!legacy.length) return layout
-    return {...layout, widgets: widgets.filter((widget) => isWidgetType(widget?.type))}
+    const normalized = source.map((widget) => {
+        const raw =
+            widget.params && typeof widget.params === "object" && !Array.isArray(widget.params)
+                ? (widget.params as Record<string, unknown>)
+                : {}
+        const appearance = normalizeAppearance(raw, "default")
+        const params = WIDGET_SPECS[widget.type].normalize(raw, appearance)
+        return {...widget, params} as EditorWidget
+    })
+    return {...layout, widgets: normalized}
 }

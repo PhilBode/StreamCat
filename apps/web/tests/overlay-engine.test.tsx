@@ -381,7 +381,7 @@ test("text animations render per character and typewriter keeps all text in the 
 test("socials widget shows one chosen platform and defaults Twitch to the registered user", () => {
     const appearance = {design: "inline", color: "#ffffff", backgroundColor: "transparent"}
     const base = WIDGET_SPECS.SOCIALS.defaults(appearance)
-    const socialsWidget = (params: typeof base): EditorWidget => ({
+    const socialsWidget = (params: typeof base): Extract<EditorWidget, {type: "SOCIALS"}> => ({
         id: "socials",
         type: "SOCIALS",
         x: 20,
@@ -425,6 +425,13 @@ test("socials widget shows one chosen platform and defaults Twitch to the regist
         <OverlayRenderer layout={{...layout, widgets: [socialsWidget(base)]}} playback={EMPTY_PLAYBACK} chat={chat} />
     )
     expect(placeholderHtml).toContain("Twitch")
+
+    const staleSocials = {...socialsWidget(base), params: {...base, platform: undefined}} as unknown as EditorWidget
+    const staleParamsHtml = renderToStaticMarkup(
+        <OverlayRenderer layout={{...layout, widgets: [staleSocials]}} playback={EMPTY_PLAYBACK} chat={chat} />
+    )
+    expect(staleParamsHtml).toContain("overlay-socials-twitch")
+    expect(staleParamsHtml).toContain("Twitch")
 })
 
 test("legacy split social widgets migrate to one Socials widget instead of crashing", () => {
