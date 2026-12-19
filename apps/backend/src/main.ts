@@ -43,6 +43,7 @@ async function bootstrap() {
 }
 
 void bootstrap().catch((error) => {
-    console.error(error instanceof Error ? error.message : "Backend startup failed")
+    const reason = error instanceof Error ? error.message : "Backend startup failed"
+    console.error(`[Bootstrap] Backend startup failed: ${reason} ${errorDetails(error)}`)
     process.exit(1)
 })
