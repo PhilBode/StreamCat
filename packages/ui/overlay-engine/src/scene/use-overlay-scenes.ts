@@ -1,9 +1,19 @@
 "use client"
 
 import {useCallback, useEffect, useRef, useState} from "react"
-import type {GuildOverlay, OverlayLink, OverlayScene, OverlayTheme} from "@streamcat/interfaces"
+import {
+    normalizeLayoutWidgets,
+    type GuildOverlay,
+    type OverlayLink,
+    type OverlayScene,
+    type OverlayTheme
+} from "@streamcat/interfaces"
 import {isAuthError, postJson, type OverlayRequest} from "../api/transport"
 import {useLayoutHistory} from "../history/use-layout-history"
+
+function normalizeOverlay(overlay: GuildOverlay): GuildOverlay {
+    return {...overlay, layout: normalizeLayoutWidgets(overlay.layout)}
+}
 
 function rememberScene(id: string) {
     const url = new URL(window.location.href)
@@ -57,9 +67,10 @@ export function useOverlayScenes(basePath: string, request: OverlayRequest, demo
         ])
             .then(([result, sceneLinks]) => {
                 if (controller.signal.aborted) return
+                const normalized = result.map(normalizeOverlay)
                 const requested = new URLSearchParams(window.location.search).get("scene")
-                const selected = result.find((scene) => scene.id === requested) ?? result[0] ?? null
-                setScenes(result)
+                const selected = normalized.find((scene) => scene.id === requested) ?? normalized[0] ?? null
+                setScenes(normalized)
                 setLinks(sceneLinks)
                 setOverlay(selected)
                 resetLayout(selected?.layout ?? null)
@@ -120,11 +131,12 @@ export function useOverlayScenes(basePath: string, request: OverlayRequest, demo
                 postJson({name, scene, theme}, signal)
             )
             if (signal.aborted) return
-            setOverlay(result.overlay)
-            resetLayout(result.overlay.layout)
-            rememberScene(result.overlay.id)
-            setScenes((current) => [...current, result.overlay])
-            setLinks((current) => ({...current, [result.overlay.id]: result.browserSourceUrl}))
+            const saved = normalizeOverlay(result.overlay)
+            setOverlay(saved)
+            resetLayout(saved.layout)
+            rememberScene(saved.id)
+            setScenes((current) => [...current, saved])
+            setLinks((current) => ({...current, [saved.id]: result.browserSourceUrl}))
         })
     }
 
@@ -137,9 +149,10 @@ export function useOverlayScenes(basePath: string, request: OverlayRequest, demo
                 postJson(layout, signal)
             )
             if (signal.aborted) return
-            setOverlay(result)
-            replaceLayout((current) => (JSON.stringify(current) === JSON.stringify(layout) ? result.layout : current))
-            setScenes((current) => current.map((item) => (item.id === result.id ? result : item)))
+            const saved = normalizeOverlay(result)
+            setOverlay(saved)
+            replaceLayout((current) => (JSON.stringify(current) === JSON.stringify(layout) ? saved.layout : current))
+            setScenes((current) => current.map((item) => (item.id === saved.id ? saved : item)))
             setNotice(
                 demoMode
                     ? history.getRevision() === revision
@@ -171,8 +184,9 @@ export function useOverlayScenes(basePath: string, request: OverlayRequest, demo
                 postJson({name}, signal)
             )
             if (signal.aborted) return
-            setOverlay(result)
-            setScenes((current) => current.map((item) => (item.id === result.id ? result : item)))
+            const renamed = normalizeOverlay(result)
+            setOverlay(renamed)
+            setScenes((current) => current.map((item) => (item.id === renamed.id ? renamed : item)))
         })
     }
 

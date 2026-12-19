@@ -190,13 +190,17 @@ function OverlaySession({
         const module = widgetModule(type)
         const moduleDesign = (design ? module.designs[design] : undefined) ?? module.designs[module.defaultDesign]
         const spec = WIDGET_SPECS[type]
-        const x = Math.max(0, Math.min(80 + (layout.widgets.length % 8) * 40, layout.width - spec.width))
-        const y = Math.max(0, Math.min(80 + (layout.widgets.length % 8) * 40, layout.height - spec.height))
+        const position =
+            type === "SOCIALS"
+                ? {x: 20, y: Math.max(0, layout.height - spec.height)}
+                : {
+                      x: Math.max(0, Math.min(80 + (layout.widgets.length % 8) * 40, layout.width - spec.width)),
+                      y: Math.max(0, Math.min(80 + (layout.widgets.length % 8) * 40, layout.height - spec.height))
+                  }
         const widget: EditorWidget = {
             id: crypto.randomUUID(),
             type,
-            x,
-            y,
+            ...position,
             width: spec.width,
             height: spec.height,
             zIndex: Math.min(1000, Math.max(0, ...layout.widgets.map((item) => item.zIndex)) + 1),

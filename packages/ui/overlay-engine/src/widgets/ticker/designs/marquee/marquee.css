@@ -14,32 +14,34 @@
     flex: none;
     width: max-content;
     animation: overlay-ticker-left var(--ticker-speed, 20s) linear infinite;
+    will-change: transform;
 }
 
 .overlay-ticker--right .overlay-ticker-track {
     animation-name: overlay-ticker-right;
 }
 
-.overlay-ticker-track span {
-    display: inline-block;
+.overlay-ticker-copy {
+    flex: none;
     padding-right: 20px;
+    white-space: nowrap;
 }
 
 @keyframes overlay-ticker-left {
     from {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
     to {
-        transform: translateX(-50%);
+        transform: translate3d(var(--ticker-shift, -50%), 0, 0);
     }
 }
 
 @keyframes overlay-ticker-right {
     from {
-        transform: translateX(-50%);
+        transform: translate3d(var(--ticker-shift, -50%), 0, 0);
     }
     to {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
 }
 

@@ -122,7 +122,7 @@ export function overlayPreset(
             presetWidget("SOCIALS", `${ids[0]}-socials`, theme, {
                 x: 20,
                 y: 1026,
-                width: 700,
+                width: 320,
                 height: 54,
                 zIndex: 6
             }),

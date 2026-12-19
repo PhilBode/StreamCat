@@ -3,6 +3,7 @@ import type {WidgetModule} from "../types"
 import {textHeadlineDesign} from "./designs/headline"
 import {textPlainDesign} from "./designs/plain"
 import {TextGlyph} from "./logic/text-glyph"
+import {TEXT_ANIMATION_LABELS} from "./logic/text-options"
 import {TextSettings} from "./logic/text-settings"
 
 function textValue(widget: EditorWidget) {
@@ -26,7 +27,7 @@ export const textModule: WidgetModule = {
     sectionLabel: "Text",
     sectionSummary: (widget) => {
         if (widget.type !== "TEXT") return null
-        return `${textValue(widget).slice(0, 40)} - ${widget.params.animation}`
+        return `${textValue(widget).slice(0, 40)} - ${TEXT_ANIMATION_LABELS[widget.params.animation]}`
     },
     nameFor: (widget) => textValue(widget).slice(0, 40),
     titleFor: (widget) => textValue(widget),

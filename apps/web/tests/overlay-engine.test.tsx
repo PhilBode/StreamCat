@@ -15,6 +15,7 @@ import {
 import {
     OVERLAY_HEIGHT,
     OVERLAY_WIDTH,
+    WIDGET_SPECS,
     overlayPreset,
     type ClockWidgetParams,
     type EditorWidget,
@@ -134,9 +135,14 @@ const sceneWidgets: EditorWidget[] = [
             text: "STARTING SOON",
             fontSize: 134.4,
             fontWeight: "bold",
+            fontFamily: "scene",
+            textTransform: "none",
+            lineHeight: 1.3,
             align: "left",
             animation: "bounce",
             animationSeconds: 1.4,
+            animationPause: 0,
+            animationStagger: 0.06,
             letterSpacing: 0
         }
     },
@@ -164,13 +170,14 @@ const sceneWidgets: EditorWidget[] = [
         type: "SOCIALS",
         x: 20,
         y: 1026,
-        width: 700,
+        width: 320,
         height: 54,
         zIndex: 2,
         params: {
             design: "inline",
             color: "#ffffff",
             backgroundColor: "transparent",
+            platform: "twitch",
             twitch: "demo",
             twitter: "@demo",
             discord: "demo",
@@ -324,6 +331,171 @@ test("scene widgets render as normal overlay widgets", () => {
     expect(html).toContain('data-widget-type="PROGRESS"')
 })
 
+test("text animations render per character and typewriter keeps all text in the layout", () => {
+    const appearance = {design: "headline", color: "#ffffff", backgroundColor: "transparent"}
+    const base = WIDGET_SPECS.TEXT.defaults(appearance)
+    const textWidget = (params: typeof base): EditorWidget => ({
+        id: "text",
+        type: "TEXT",
+        x: 0,
+        y: 0,
+        width: 1100,
+        height: 180,
+        zIndex: 1,
+        params
+    })
+    const bounceHtml = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{...layout, widgets: [textWidget({...base, text: "Hi", animation: "bounce"})]}}
+            playback={EMPTY_PLAYBACK}
+            chat={chat}
+        />
+    )
+    expect(bounceHtml.match(/--char-index:/g)).toHaveLength(2)
+    expect(bounceHtml).toContain("--char-index:1")
+    const typewriterHtml = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{...layout, widgets: [textWidget({...base, text: "Hi", animation: "typewriter"})]}}
+            playback={EMPTY_PLAYBACK}
+            chat={chat}
+        />
+    )
+    expect(typewriterHtml).toContain("overlay-text-animation-typewriter")
+    expect(typewriterHtml).toContain("overlay-text-caret")
+    expect(typewriterHtml.match(/--char-index:/g)).toHaveLength(2)
+    expect(typewriterHtml).toContain("--text-chars:2")
+    const pausedHtml = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{
+                ...layout,
+                widgets: [textWidget({...base, text: "Hi", animation: "bounce", animationPause: 1})]
+            }}
+            playback={EMPTY_PLAYBACK}
+            chat={chat}
+        />
+    )
+    expect(pausedHtml).toContain("@keyframes overlay-text-bounce-")
+    expect(pausedHtml).toContain("--text-animation:2.4s")
+})
+
+test("socials widget shows one chosen platform and defaults Twitch to the registered user", () => {
+    const appearance = {design: "inline", color: "#ffffff", backgroundColor: "transparent"}
+    const base = WIDGET_SPECS.SOCIALS.defaults(appearance)
+    const socialsWidget = (params: typeof base): EditorWidget => ({
+        id: "socials",
+        type: "SOCIALS",
+        x: 20,
+        y: 1026,
+        width: 320,
+        height: 54,
+        zIndex: 1,
+        params
+    })
+    const twitchHtml = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{
+                ...layout,
+                widgets: [socialsWidget({...base, twitch: "", twitter: "@other", discord: "invite"})]
+            }}
+            playback={EMPTY_PLAYBACK}
+            chat={{channel: "streamcatdemo", url: null}}
+        />
+    )
+    expect(twitchHtml).toContain("overlay-socials-twitch")
+    expect(twitchHtml).toContain("/streamcatdemo")
+    expect(twitchHtml).not.toContain("@other")
+    expect(twitchHtml).not.toContain("invite")
+    expect(twitchHtml.match(/class="overlay-socials-link /g)).toHaveLength(1)
+
+    const twitterHtml = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{
+                ...layout,
+                widgets: [socialsWidget({...base, platform: "twitter", twitch: "twitchdemo", twitter: "@streamcat"})]
+            }}
+            playback={EMPTY_PLAYBACK}
+            chat={{channel: "streamcatdemo", url: null}}
+        />
+    )
+    expect(twitterHtml).toContain("overlay-socials-twitter")
+    expect(twitterHtml).toContain("@streamcat")
+    expect(twitterHtml).not.toContain("twitchdemo")
+
+    const placeholderHtml = renderToStaticMarkup(
+        <OverlayRenderer layout={{...layout, widgets: [socialsWidget(base)]}} playback={EMPTY_PLAYBACK} chat={chat} />
+    )
+    expect(placeholderHtml).toContain("Twitch")
+})
+
+test("legacy split social widgets migrate to one Socials widget instead of crashing", () => {
+    const legacyWidgets = [
+        {
+            type: "DISCORD_SOCIAL",
+            id: "discord",
+            x: 484,
+            y: 1026,
+            width: 224,
+            height: 54,
+            zIndex: 6,
+            params: {
+                design: "inline",
+                color: "#ffffff",
+                backgroundColor: "transparent",
+                handle: "invite",
+                showLabels: true,
+                showIcons: true
+            }
+        },
+        {
+            type: "TWITCH_SOCIAL",
+            id: "twitch",
+            x: 20,
+            y: 1026,
+            width: 224,
+            height: 54,
+            zIndex: 6,
+            params: {
+                design: "inline",
+                color: "#ffffff",
+                backgroundColor: "transparent",
+                handle: "",
+                showLabels: true,
+                showIcons: true
+            }
+        },
+        {
+            type: "TWITTER_SOCIAL",
+            id: "twitter",
+            x: 252,
+            y: 1026,
+            width: 224,
+            height: 54,
+            zIndex: 6,
+            params: {
+                design: "inline",
+                color: "#ffffff",
+                backgroundColor: "transparent",
+                handle: "@streamcat",
+                showLabels: true,
+                showIcons: true
+            }
+        }
+    ] as unknown as EditorWidget[]
+    const html = renderToStaticMarkup(
+        <OverlayRenderer
+            layout={{...layout, widgets: legacyWidgets}}
+            playback={EMPTY_PLAYBACK}
+            chat={{channel: "streamcatdemo", url: null}}
+        />
+    )
+    expect(html.match(/data-widget-type="SOCIALS"/g)).toHaveLength(1)
+    expect(html.match(/class="overlay-socials-link /g)).toHaveLength(1)
+    expect(html).toContain("overlay-socials-twitch")
+    expect(html).toContain("/streamcatdemo")
+    expect(html).toContain("left:20px;top:1026px;width:320px")
+    expect(html).not.toContain("TWITCH_SOCIAL")
+})
+
 test("overlay editor renders from the ui package", () => {
     const html = renderToStaticMarkup(
         <OverlayEditor basePath="/dashboard/guilds/1/overlay" request={request} backHref="/dashboard/1" />
@@ -394,7 +566,14 @@ test("starter presets contain widgetized scene elements", () => {
         const taskbar = layout.widgets.find((widget) => widget.id.endsWith("-taskbar"))
         expect(taskbar).toMatchObject({x: 0, y: 1026, width: OVERLAY_WIDTH, height: 54, zIndex: 5})
         const socials = layout.widgets.find((widget) => widget.type === "SOCIALS")
-        expect(socials).toMatchObject({x: 20, y: 1026, width: 700, height: 54, zIndex: 6})
+        expect(socials).toMatchObject({
+            x: 20,
+            y: 1026,
+            width: 320,
+            height: 54,
+            zIndex: 6,
+            params: {platform: "twitch"}
+        })
         const clock = layout.widgets.find((widget) => widget.type === "CLOCK")
         expect(clock).toMatchObject({x: 1600, y: 1026, width: 300, height: 54, zIndex: 6})
         for (const widget of layout.widgets) {

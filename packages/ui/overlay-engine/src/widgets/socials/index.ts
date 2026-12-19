@@ -7,14 +7,15 @@ import {SocialsSettings} from "./logic/socials-settings"
 
 function socialsSummary(widget: EditorWidget) {
     if (widget.type !== "SOCIALS") return null
-    const values = [widget.params.twitch, widget.params.twitter, widget.params.discord].filter(Boolean)
-    return values.length ? values.join(" · ") : "Keine Handles"
+    const label = {twitch: "Twitch", twitter: "Twitter", discord: "Discord"}[widget.params.platform]
+    const handle = widget.params[widget.params.platform] || (widget.params.platform === "twitch" ? "Standard" : "Leer")
+    return `${label} · ${handle}`
 }
 
 export const socialsModule: WidgetModule = {
     type: "SOCIALS",
     label: "Socials",
-    description: "Twitch-, Twitter- und Discord-Handles.",
+    description: "Twitch-, Twitter- oder Discord-Link mit wählbarem Symbol.",
     category: "Szene",
     glyph: SocialsGlyph,
     addable: true,
@@ -24,7 +25,7 @@ export const socialsModule: WidgetModule = {
         icons: socialsIconsDesign
     },
     settings: SocialsSettings,
-    sectionLabel: "Socials",
+    sectionLabel: "Social",
     sectionSummary: socialsSummary,
     nameFor: () => "Socials",
     titleFor: () => "Socials",

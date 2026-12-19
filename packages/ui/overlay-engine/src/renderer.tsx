@@ -1,6 +1,7 @@
 import type {CSSProperties} from "react"
 import {
     OVERLAY_COLOR_TEMPLATES,
+    normalizeLayoutWidgets,
     type OverlayAsset,
     type OverlayChat,
     type OverlayLayout,
@@ -29,7 +30,9 @@ export function OverlayRenderer({
     interactive?: boolean
     audioEnabled?: boolean
 }) {
-    const themeTemplate = OVERLAY_COLOR_TEMPLATES[layout.theme === "default" ? "standard" : layout.theme]
+    const normalizedLayout = normalizeLayoutWidgets(layout)
+    const themeTemplate =
+        OVERLAY_COLOR_TEMPLATES[normalizedLayout.theme === "default" ? "standard" : normalizedLayout.theme]
     const themeTokens = {
         "--progress-color": layout.themeColors?.primary ?? themeTemplate.tokens?.["--progress-color"] ?? "#1db954",
         "--window-bg": layout.themeColors?.window ?? themeTemplate.tokens?.["--window-bg"] ?? "#1b191c"
@@ -48,7 +51,7 @@ export function OverlayRenderer({
             className={`overlay-renderer overlay-theme-${layout.theme} overlay-font-${layout.font ?? "tiny5"}`}
             style={{width: layout.width, height: layout.height, ...themeVars}}
         >
-            {layout.widgets.map((widget) => {
+            {normalizedLayout.widgets.map((widget) => {
                 if (widget.hidden) return null
                 const module = widgetModule(widget.type)
                 const frameless = module.frame === "none"

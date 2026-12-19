@@ -269,6 +269,7 @@
 
 .overlay-select-list--floating {
     position: fixed;
+    top: auto;
     right: auto;
     z-index: 600;
 }
@@ -420,6 +421,18 @@
 }
 .overlay-field-input:disabled {
     opacity: 0.4;
+}
+.overlay-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.overlay-field-textarea {
+    height: auto;
+    min-height: 76px;
+    padding: 8px 12px;
+    line-height: 1.5;
+    resize: vertical;
 }
 
 .overlay-check {
