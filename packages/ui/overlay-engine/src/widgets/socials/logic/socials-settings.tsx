@@ -1,50 +1,48 @@
-import type {EditorWidget} from "@streamcat/interfaces"
+import type {EditorWidget, SocialsWidgetParams} from "@streamcat/interfaces"
 import type {WidgetSettingsProps} from "../../types"
 import {Select} from "../../../ui/dialog"
+import {useWidgetParams} from "../../shared/use-widget-params"
+
+type SocialsWidget = Extract<EditorWidget, {type: "SOCIALS"}>
 
 export function SocialsSettings({widget: value, onChange}: WidgetSettingsProps) {
-    const widget = value as Extract<EditorWidget, {type: "SOCIALS"}>
+    const [widget, updateParams] = useWidgetParams(value as SocialsWidget, onChange)
+    const params = widget.params
+    const field = {
+        twitch: {label: "Twitch-Kanal", placeholder: "Standard: registrierter Twitch-Kanal"},
+        twitter: {label: "Twitter-Handle", placeholder: "@name"},
+        discord: {label: "Discord-Einladung", placeholder: "Einladung"}
+    }[params.platform]
+
     return (
         <>
-            {(["twitch", "twitter", "discord"] as const).map((provider) => (
-                <label key={provider} className="overlay-field">
-                    <span className="overlay-field-label">
-                        {{twitch: "Twitch", twitter: "Twitter", discord: "Discord"}[provider]}
-                    </span>
-                    <input
-                        className="overlay-field-input"
-                        maxLength={100}
-                        value={widget.params[provider]}
-                        placeholder={provider === "twitch" ? "Kanal" : provider === "twitter" ? "@name" : "Einladung"}
-                        onChange={(event) =>
-                            onChange({...widget, params: {...widget.params, [provider]: event.target.value}})
-                        }
-                    />
-                </label>
-            ))}
             <Select
-                label="Anordnung"
-                value={widget.params.direction}
+                label="Plattform"
+                value={params.platform}
                 options={[
-                    {value: "row", label: "Nebeneinander"},
-                    {value: "column", label: "Untereinander"}
+                    {value: "twitch", label: "Twitch"},
+                    {value: "twitter", label: "Twitter"},
+                    {value: "discord", label: "Discord"}
                 ]}
-                onChange={(value) =>
-                    onChange({
-                        ...widget,
-                        params: {...widget.params, direction: value as "row" | "column"}
-                    })
-                }
+                onChange={(platform) => updateParams({platform: platform as SocialsWidgetParams["platform"]})}
             />
+            <label className="overlay-field">
+                <span className="overlay-field-label">{field.label}</span>
+                <input
+                    className="overlay-field-input"
+                    maxLength={100}
+                    value={params[params.platform]}
+                    placeholder={field.placeholder}
+                    onChange={(event) => updateParams({[params.platform]: event.target.value})}
+                />
+            </label>
             {widget.params.design !== "icons" && (
                 <label className="overlay-check">
                     <input
                         type="checkbox"
                         className="overlay-check-input"
-                        checked={widget.params.showLabels}
-                        onChange={(event) =>
-                            onChange({...widget, params: {...widget.params, showLabels: event.target.checked}})
-                        }
+                        checked={params.showLabels}
+                        onChange={(event) => updateParams({showLabels: event.target.checked})}
                     />
                     <span className="overlay-check-box" aria-hidden="true" />
                     Namen anzeigen
@@ -54,13 +52,11 @@ export function SocialsSettings({widget: value, onChange}: WidgetSettingsProps) 
                 <input
                     type="checkbox"
                     className="overlay-check-input"
-                    checked={widget.params.showIcons}
-                    onChange={(event) =>
-                        onChange({...widget, params: {...widget.params, showIcons: event.target.checked}})
-                    }
+                    checked={params.showIcons}
+                    onChange={(event) => updateParams({showIcons: event.target.checked})}
                 />
                 <span className="overlay-check-box" aria-hidden="true" />
-                Symbole anzeigen
+                Symbol anzeigen
             </label>
         </>
     )

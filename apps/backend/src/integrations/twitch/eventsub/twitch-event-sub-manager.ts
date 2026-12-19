@@ -22,14 +22,17 @@ const STALE_NOTIFICATION_MS = 10 * 60_000
 const RECOVERY_COOLDOWN_MS = 5 * 60_000
 const TWURPLE_LOG_LEVEL = {critical: 0, error: 1, warning: 2, info: 3} as const
 
-function twurpleLoggerOptions(logger: ModuleLogger): {custom: (level: number, message: string) => void} {
+export function twurpleLoggerOptions(logger: ModuleLogger): {
+    minLevel: "info"
+    custom: (level: number, message: string) => void
+} {
     return {
+        minLevel: "info",
         custom: (level, message) => {
             const line = `twurple ${message}`
             if (level <= TWURPLE_LOG_LEVEL.error) logger.error(line)
             else if (level === TWURPLE_LOG_LEVEL.warning) logger.warn(line)
             else if (level === TWURPLE_LOG_LEVEL.info) logger.info(line)
-            else logger.debug(line)
         }
     }
 }

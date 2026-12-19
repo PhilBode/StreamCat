@@ -1,6 +1,9 @@
 import {WidgetParamError, type WidgetAppearance, type WidgetSpec} from "./types"
 
+export type SocialPlatform = "twitch" | "twitter" | "discord"
+
 export type SocialsWidgetParams = WidgetAppearance & {
+    platform: SocialPlatform
     twitch: string
     twitter: string
     discord: string
@@ -9,6 +12,7 @@ export type SocialsWidgetParams = WidgetAppearance & {
     showIcons: boolean
 }
 
+const PLATFORMS = ["twitch", "twitter", "discord"] as const
 const DIRECTIONS = ["row", "column"] as const
 
 function handle(value: unknown): string {
@@ -24,11 +28,12 @@ function booleanValue(value: unknown, fallback: boolean): boolean {
 }
 
 export const socialsSpec: WidgetSpec<SocialsWidgetParams> = {
-    width: 700,
+    width: 320,
     height: 54,
     defaults(appearance) {
         return {
             ...appearance,
+            platform: "twitch",
             twitch: "",
             twitter: "",
             discord: "",
@@ -40,8 +45,11 @@ export const socialsSpec: WidgetSpec<SocialsWidgetParams> = {
     parse(raw, {appearance}) {
         if (raw.direction !== undefined && raw.direction !== "row" && raw.direction !== "column")
             throw new WidgetParamError("Ungültige Social-Einstellung.")
+        if (raw.platform !== undefined && !PLATFORMS.includes(raw.platform as (typeof PLATFORMS)[number]))
+            throw new WidgetParamError("Ungültige Social-Plattform.")
         return {
             ...appearance,
+            platform: (raw.platform as SocialPlatform | undefined) ?? "twitch",
             twitch: handle(raw.twitch),
             twitter: handle(raw.twitter),
             discord: handle(raw.discord),
@@ -54,6 +62,9 @@ export const socialsSpec: WidgetSpec<SocialsWidgetParams> = {
         const raw = stored ?? {}
         return {
             ...appearance,
+            platform: PLATFORMS.includes(raw.platform as (typeof PLATFORMS)[number])
+                ? (raw.platform as SocialPlatform)
+                : "twitch",
             twitch: typeof raw.twitch === "string" ? raw.twitch.slice(0, 100) : "",
             twitter: typeof raw.twitter === "string" ? raw.twitter.slice(0, 100) : "",
             discord: typeof raw.discord === "string" ? raw.discord.slice(0, 100) : "",

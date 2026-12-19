@@ -1,3 +1,126 @@
+@property --text-progress {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
 .overlay-widget[data-widget-type="TEXT"] {
     filter: none;
+}
+
+.overlay-text-main,
+.overlay-text-plain-main {
+    display: inline-block;
+    font-family: var(--text-font, inherit);
+    line-height: var(--text-line-height, 1.3);
+    text-transform: var(--text-transform, none);
+}
+
+.overlay-text-chars {
+    letter-spacing: 0 !important;
+}
+
+.overlay-text-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.overlay-text-char {
+    display: inline-block;
+    white-space: pre;
+    margin-right: var(--text-spacing, 0px);
+}
+
+.overlay-text-animation-bounce .overlay-text-char {
+    animation: var(--text-animation-name) var(--text-animation, 1.4s) ease-in-out infinite;
+    animation-delay: calc(var(--char-index, 0) * var(--text-stagger, 0.06s));
+}
+
+.overlay-text-animation-wave .overlay-text-char {
+    animation: var(--text-animation-name) var(--text-animation, 1.4s) ease-in-out infinite;
+    animation-delay: calc(var(--char-index, 0) * var(--text-stagger, 0.06s));
+}
+
+.overlay-text-animation-pop .overlay-text-char {
+    animation: var(--text-animation-name) var(--text-animation, 1.4s) ease-in-out infinite;
+    animation-delay: calc(var(--char-index, 0) * var(--text-stagger, 0.06s));
+}
+
+.overlay-text-animation-pulse .overlay-text-main,
+.overlay-text-animation-pulse .overlay-text-plain-main {
+    animation: var(--text-animation-name) var(--text-animation, 1.4s) ease-in-out infinite;
+}
+
+.overlay-text-animation-typewriter {
+    animation: var(--text-animation-name) var(--text-animation, 1.4s) linear infinite;
+}
+
+.overlay-text-animation-typewriter .overlay-text-char {
+    position: relative;
+    opacity: clamp(0, calc((var(--text-progress) * var(--text-chars, 12) - var(--char-index, 0)) * 1000), 1);
+}
+
+.overlay-text-animation-typewriter .overlay-text-char::after {
+    content: "";
+    position: absolute;
+    top: 0.12em;
+    left: 100%;
+    width: max(2px, 0.06em);
+    height: 1em;
+    background: currentColor;
+    pointer-events: none;
+    opacity: min(
+        clamp(0, calc((var(--text-progress) * var(--text-chars, 12) - var(--char-index, 0)) * 1000), 1),
+        clamp(0, calc((var(--char-index, 0) + 1 - var(--text-progress) * var(--text-chars, 12)) * 1000), 1)
+    );
+}
+
+.overlay-text-caret {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    opacity: clamp(0, calc((var(--text-progress) - 0.995) * 1000), 1);
+}
+
+.overlay-text-caret > span {
+    position: absolute;
+    bottom: -0.1em;
+    left: max(2px, 0.04em);
+    width: max(2px, 0.06em);
+    height: 0.9em;
+    background: currentColor;
+    animation: overlay-text-caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes overlay-text-caret-blink {
+    0%,
+    49% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overlay-text-animation-bounce .overlay-text-char,
+    .overlay-text-animation-wave .overlay-text-char,
+    .overlay-text-animation-pop .overlay-text-char,
+    .overlay-text-animation-pulse .overlay-text-main,
+    .overlay-text-animation-pulse .overlay-text-plain-main,
+    .overlay-text-animation-typewriter {
+        animation: none;
+    }
+    .overlay-text-animation-typewriter {
+        --text-progress: 1;
+    }
+    .overlay-text-animation-typewriter .overlay-text-char {
+        opacity: 1;
+    }
+    .overlay-text-animation-typewriter .overlay-text-char::after,
+    .overlay-text-caret {
+        display: none;
+    }
 }

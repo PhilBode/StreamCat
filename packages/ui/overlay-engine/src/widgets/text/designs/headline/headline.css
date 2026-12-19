@@ -26,59 +26,8 @@
     text-align: right;
 }
 
-.overlay-text-main {
-    display: inline-block;
+.overlay-text-headline .overlay-text-main {
     white-space: pre;
-}
-
-.overlay-text-animation-bounce .overlay-text-main {
-    animation: overlay-text-bounce var(--text-animation, 1.4s) infinite;
-}
-
-.overlay-text-animation-pulse .overlay-text-main {
-    animation: overlay-text-pulse var(--text-animation, 1.4s) infinite;
-}
-
-.overlay-text-animation-typewriter .overlay-text-main {
-    overflow: hidden;
-    animation: overlay-text-typewriter var(--text-animation, 1.4s) steps(var(--text-chars, 12)) infinite;
-    clip-path: inset(0 100% 0 0);
-}
-
-@keyframes overlay-text-bounce {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(10px);
-    }
-}
-
-@keyframes overlay-text-pulse {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.55;
-    }
-}
-
-@keyframes overlay-text-typewriter {
-    from {
-        clip-path: inset(0 100% 0 0);
-    }
-    to {
-        clip-path: inset(0 0 0 0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .overlay-text-animation-bounce .overlay-text-main,
-    .overlay-text-animation-pulse .overlay-text-main,
-    .overlay-text-animation-typewriter .overlay-text-main {
-        animation: none;
-        clip-path: none;
-    }
+    flex: none;
+    max-width: none;
 }

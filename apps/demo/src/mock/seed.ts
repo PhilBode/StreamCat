@@ -33,17 +33,6 @@ function tuneLayout(layout: OverlayLayout): OverlayLayout {
     return {
         ...layout,
         widgets: layout.widgets.map((widget) => {
-            if (widget.type === "SOCIALS") {
-                return {
-                    ...widget,
-                    params: {
-                        ...widget.params,
-                        twitch: "streamcatdemo",
-                        twitter: "streamcatdemo",
-                        discord: "streamcatdemo"
-                    }
-                }
-            }
             if (widget.type === "SPOTIFY_NOW_PLAYING") {
                 return {
                     ...widget,

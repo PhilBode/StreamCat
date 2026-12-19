@@ -16,6 +16,7 @@ import {
     WIDGET_SPECS,
     isWidgetType,
     normalizeAppearance,
+    normalizeLayoutWidgets,
     twitchChatUrl,
     type GuildOverlay,
     type OverlayChat,
@@ -120,9 +121,7 @@ export class OverlayService {
         const layout = validateOverlayLayout(input)
         const saved = await this.repository.saveLayout(guildId, overlayId, layout)
         if (!saved)
-            throw new BadRequestException(
-                "Das gewählte Medium gehört nicht zu diesem Server oder wurde gelöscht."
-            )
+            throw new BadRequestException("Das gewählte Medium gehört nicht zu diesem Server oder wurde gelöscht.")
         this.logger.info(
             `Overlay scene layout saved guild=${guildId} overlay=${overlayId} widgets=${saved.widgets.length}`
         )
@@ -190,29 +189,47 @@ export class OverlayService {
         const scene = ["intermission", "starting_soon", "stream_ending"].includes(settings?.scene as string)
             ? (settings!.scene as OverlayScene)
             : "widgets"
+        const layout: OverlayLayout = {
+            width: OVERLAY_WIDTH,
+            height: OVERLAY_HEIGHT,
+            theme,
+            themeColors: storedThemeColors(settings?.themeColors),
+            scene,
+            font: settings?.font === "jersey10" ? "jersey10" : "tiny5",
+            guides: overlayGuides(settings?.guides),
+            widgets: overlay.widgets
+                .map((widget) => this.toEditorWidget(widget))
+                .filter((widget): widget is EditorWidget => widget !== null)
+        }
         return {
             id: overlay.id,
             guildId: overlay.guildId,
             name: overlay.name,
-            layout: {
-                width: OVERLAY_WIDTH,
-                height: OVERLAY_HEIGHT,
-                theme,
-                themeColors: storedThemeColors(settings?.themeColors),
-                scene,
-                font: settings?.font === "jersey10" ? "jersey10" : "tiny5",
-                guides: overlayGuides(settings?.guides),
-                widgets: overlay.widgets
-                    .map((widget) => this.toEditorWidget(widget))
-                    .filter((widget): widget is EditorWidget => widget !== null)
-            }
+            layout: normalizeLayoutWidgets(layout)
         }
     }
 
     private toEditorWidget(widget: OverlayWidgetRecord): EditorWidget | null {
         if (!isWidgetType(widget.type)) {
-            this.logger.warn(`Skipping unknown overlay widget type=${widget.type} overlay=${widget.overlayId}`)
-            return null
+            if (!["TWITCH_SOCIAL", "TWITTER_SOCIAL", "DISCORD_SOCIAL"].includes(widget.type)) {
+                this.logger.warn(`Skipping unknown overlay widget type=${widget.type} overlay=${widget.overlayId}`)
+                return null
+            }
+            const geometry = {
+                id: widget.id,
+                x: widget.x,
+                y: widget.y,
+                width: widget.width,
+                height: widget.height,
+                zIndex: widget.zIndex,
+                label: widget.label ?? undefined,
+                hidden: widget.hidden ? true : undefined
+            }
+            return {
+                ...geometry,
+                type: widget.type,
+                params: widget.params && typeof widget.params === "object" ? widget.params : {}
+            } as unknown as EditorWidget
         }
         const geometry = {
             id: widget.id,
